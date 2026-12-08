@@ -86,6 +86,8 @@ void laporanBarangTerlaris1Tahun();
 void laporanPenjualanTerbanyak3Bulan();
 // laporanprestasimarketing1tahun.cpp
 void laporanPrestasiMarketing1Tahun();
+// laporanrewardmarketing.cpp
+void laporanRewardMarketing();
 
 inline bool isAdmin() { return gUser >= 0 && gKaryawan[gUser].role == "admin"; }
 
