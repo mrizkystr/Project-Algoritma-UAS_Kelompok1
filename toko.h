@@ -70,6 +70,8 @@ void cetakStruk(const Transaksi& t, ostream& os);
 void menuPembelian();
 // laporan.cpp
 void menuLaporan();
+// laporansatutahunterlaris.cpp
+void laporanBarangTerlaris1Tahun();
 
 inline bool isAdmin() { return gUser >= 0 && gKaryawan[gUser].role == "admin"; }
 

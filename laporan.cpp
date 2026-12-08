@@ -181,35 +181,17 @@ static void laporanPenjualanTerbanyak3Bulan() {
 }
 
 static void laporanBarangDanKategoriTerlaris1Tahun() {
-    garis('=', 74);
-    cout << "LAPORAN BARANG & KATEGORI TERLARIS (1 TAHUN TERAKHIR)\n";
-    cout << "Periode: " << tanggalMundurBulan(12) << " s.d. " << tanggalSekarang() << "\n";
-    garis('=', 74);
+    laporanBarangTerlaris1Tahun();
 
     int jumlahTrx = 0, totalUnit = 0;
     double totalOmzet = 0.0;
     vector<RekapItem> barang = kumpulkanRekapBarang(12, jumlahTrx, totalUnit, totalOmzet);
 
     if (barang.empty()) {
-        cout << "Belum ada penjualan barang dalam 1 tahun terakhir.\n";
         return;
     }
 
-    cout << "--- PERINGKAT BARANG TERLARIS (1 TAHUN TERAKHIR) ---\n";
-    garis('-', 74);
-    cout << left << setw(5) << "Rank" << setw(24) << "Nama Barang"
-         << setw(14) << "Kategori" << setw(12) << "Terjual" << "Omzet\n";
-    garis('-', 74);
-    for (size_t i = 0; i < barang.size(); ++i) {
-        cout << left << setw(5) << (i + 1)
-             << setw(24) << barang[i].nama.substr(0, 22)
-             << setw(14) << barang[i].kategori.substr(0, 12)
-             << setw(12) << barang[i].qty
-             << rupiah(barang[i].omzet) << "\n";
-    }
-    garis('-', 74);
-    cout << "Barang Terlaris #1 : " << barang[0].nama
-         << " (" << barang[0].qty << " unit terjual)\n\n";
+    cout << "\n";
 
     map<string, RekapItem> petaKat;
     for (size_t i = 0; i < barang.size(); ++i) {

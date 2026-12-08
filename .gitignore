@@ -1,0 +1,10 @@
+# Executable / build artifacts
+manajementoko
+manajementoko.exe
+*.exe
+*.out
+*.o
+
+# Folder & file struk transaksi
+struk/
+struk_*.txt

@@ -1,4 +1,9 @@
 #include "toko.h"
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <sys/stat.h>
+#endif
 
 void cetakStruk(const Transaksi& t, ostream& os) {
     int ip = cariId(gPelanggan, t.idPelanggan);
@@ -114,8 +119,14 @@ static void transaksiBaru() {
 
     cout << "\n";
     cetakStruk(t, cout);
-    ofstream f("struk_TRX" + to_string(t.id) + ".txt");
-    if (f) { cetakStruk(t, f); cout << "Struk disimpan: struk_TRX" << t.id << ".txt\n"; }
+#ifdef _WIN32
+    _mkdir("struk");
+#else
+    mkdir("struk", 0755);
+#endif
+    string namaFileStruk = "struk/struk_TRX" + to_string(t.id) + ".txt";
+    ofstream f(namaFileStruk.c_str());
+    if (f) { cetakStruk(t, f); cout << "Struk disimpan: " << namaFileStruk << "\n"; }
 }
 
 void menuKasir() {
