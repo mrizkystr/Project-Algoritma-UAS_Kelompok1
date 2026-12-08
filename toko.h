@@ -33,6 +33,14 @@ struct Transaksi {
     int rating; string review;
 };
 struct Pembelian { int id; int idSupplier; int idBarang; int qty; double hargaSatuan; double total; string tanggal; };
+struct RekapItem { string nama; string kategori; int qty; double omzet; };
+struct RekapKaryawan {
+    int id; string nama; string role;
+    int hariHadir; int totalHariKerja; double persenPresensi;
+    int jumlahTrx; int totalUnit; double totalOmzet;
+    int jumlahReview; double rataRating; string reviewTerbaru;
+    double skorAkhir;
+};
 
 extern vector<Barang>    gBarang;
 extern vector<Pelanggan> gPelanggan;
@@ -70,8 +78,14 @@ void cetakStruk(const Transaksi& t, ostream& os);
 void menuPembelian();
 // laporan.cpp
 void menuLaporan();
+vector<RekapItem> kumpulkanRekapBarang(int rentangBulan, int& jumlahTrx, int& totalUnit, double& totalOmzet);
+vector<RekapKaryawan> kumpulkanRekapKaryawan(int rentangBulan);
 // laporansatutahunterlaris.cpp
 void laporanBarangTerlaris1Tahun();
+// laporanpenjualanterbanyak3bulan.cpp
+void laporanPenjualanTerbanyak3Bulan();
+// laporanprestasimarketing1tahun.cpp
+void laporanPrestasiMarketing1Tahun();
 
 inline bool isAdmin() { return gUser >= 0 && gKaryawan[gUser].role == "admin"; }
 

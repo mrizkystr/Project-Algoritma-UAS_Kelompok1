@@ -2,35 +2,12 @@
 
 static bool cocokTanggal(const string& tgl, const string& filter) { return filter.empty() || tgl == filter; }
 
-struct RekapItem {
-    string nama;
-    string kategori;
-    int qty;
-    double omzet;
-};
-
-struct RekapKaryawan {
-    int id;
-    string nama;
-    string role;
-    int hariHadir;
-    int totalHariKerja;
-    double persenPresensi;
-    int jumlahTrx;
-    int totalUnit;
-    double totalOmzet;
-    int jumlahReview;
-    double rataRating;
-    string reviewTerbaru;
-    double skorAkhir;
-};
-
 static string kategoriDariIdBarang(int idBarang) {
     int ib = cariId(gBarang, idBarang);
     return (ib >= 0) ? gBarang[ib].kategori : string("Lainnya");
 }
 
-static vector<RekapItem> kumpulkanRekapBarang(int rentangBulan, int& jumlahTrx, int& totalUnit, double& totalOmzet) {
+vector<RekapItem> kumpulkanRekapBarang(int rentangBulan, int& jumlahTrx, int& totalUnit, double& totalOmzet) {
     map<string, RekapItem> peta;
     jumlahTrx = 0; totalUnit = 0; totalOmzet = 0.0;
 
@@ -69,7 +46,7 @@ static vector<RekapItem> kumpulkanRekapBarang(int rentangBulan, int& jumlahTrx, 
     return hasil;
 }
 
-static vector<RekapKaryawan> kumpulkanRekapKaryawan(int rentangBulan) {
+vector<RekapKaryawan> kumpulkanRekapKaryawan(int rentangBulan) {
     vector<RekapKaryawan> daftar;
     for (size_t i = 0; i < gKaryawan.size(); ++i) {
         const Karyawan& k = gKaryawan[i];
@@ -114,70 +91,6 @@ static vector<RekapKaryawan> kumpulkanRekapKaryawan(int rentangBulan) {
         daftar[i].skorAkhir = 0.30 * skorPresensi + 0.45 * skorPenjualan + 0.25 * skorReview;
     }
     return daftar;
-}
-
-static void laporanPenjualanTerbanyak3Bulan() {
-    garis('=', 74);
-    cout << "LAPORAN PENJUALAN TERBANYAK (3 BULAN TERAKHIR)\n";
-    cout << "Periode: " << tanggalMundurBulan(3) << " s.d. " << tanggalSekarang() << "\n";
-    garis('=', 74);
-
-    int jumlahTrx = 0, totalUnit = 0;
-    double totalOmzet = 0.0;
-    vector<RekapItem> barang = kumpulkanRekapBarang(3, jumlahTrx, totalUnit, totalOmzet);
-
-    if (jumlahTrx == 0) {
-        cout << "Belum ada transaksi penjualan dalam 3 bulan terakhir.\n";
-        return;
-    }
-
-    cout << "Total Transaksi : " << jumlahTrx << " transaksi\n";
-    cout << "Total Unit      : " << totalUnit << " unit terjual\n";
-    cout << "Total Omzet     : " << rupiah(totalOmzet) << "\n\n";
-
-    cout << "--- BARANG DENGAN PENJUALAN TERBANYAK (3 BULAN TERAKHIR) ---\n";
-    garis('-', 74);
-    cout << left << setw(5) << "No" << setw(24) << "Nama Barang"
-         << setw(14) << "Kategori" << setw(12) << "Terjual" << "Omzet\n";
-    garis('-', 74);
-    for (size_t i = 0; i < barang.size(); ++i) {
-        cout << left << setw(5) << (i + 1)
-             << setw(24) << barang[i].nama.substr(0, 22)
-             << setw(14) << barang[i].kategori.substr(0, 12)
-             << setw(12) << barang[i].qty
-             << rupiah(barang[i].omzet) << "\n";
-    }
-    garis('-', 74);
-
-    vector<Transaksi> trx3Bulan;
-    for (size_t i = 0; i < gTransaksi.size(); ++i) {
-        if (dalamRentangBulan(gTransaksi[i].tanggal, 3)) trx3Bulan.push_back(gTransaksi[i]);
-    }
-    for (size_t i = 0; i < trx3Bulan.size(); ++i) {
-        size_t best = i;
-        for (size_t j = i + 1; j < trx3Bulan.size(); ++j) {
-            if (trx3Bulan[j].total > trx3Bulan[best].total) best = j;
-        }
-        if (best != i) swap(trx3Bulan[i], trx3Bulan[best]);
-    }
-
-    cout << "\n--- TRANSAKSI PENJUALAN TERBESAR (3 BULAN TERAKHIR) ---\n";
-    garis('-', 74);
-    cout << left << setw(10) << "No Trx" << setw(13) << "Tanggal"
-         << setw(20) << "Karyawan" << setw(10) << "Unit" << "Total\n";
-    garis('-', 74);
-    for (size_t i = 0; i < trx3Bulan.size() && i < 5; ++i) {
-        const Transaksi& t = trx3Bulan[i];
-        int ik = cariId(gKaryawan, t.idKaryawan);
-        int unit = 0;
-        for (size_t j = 0; j < t.items.size(); ++j) unit += t.items[j].qty;
-        cout << left << setw(10) << ("TRX-" + to_string(t.id))
-             << setw(13) << t.tanggal
-             << setw(20) << (ik >= 0 ? gKaryawan[ik].nama.substr(0, 18) : string("-"))
-             << setw(10) << unit
-             << rupiah(t.total) << "\n";
-    }
-    garis('-', 74);
 }
 
 static void laporanBarangDanKategoriTerlaris1Tahun() {
@@ -228,56 +141,6 @@ static void laporanBarangDanKategoriTerlaris1Tahun() {
     garis('-', 62);
     cout << "Kategori Terlaris #1 : " << kategori[0].kategori
          << " (" << kategori[0].qty << " unit terjual)\n";
-}
-
-static void laporanPrestasiMarketing1Tahun() {
-    garis('=', 80);
-    cout << "LAPORAN PRESTASI MARKETING / KARYAWAN TERBAIK (1 TAHUN TERAKHIR)\n";
-    cout << "Periode: " << tanggalMundurBulan(12) << " s.d. " << tanggalSekarang() << "\n";
-    garis('=', 80);
-
-    vector<RekapKaryawan> daftar = kumpulkanRekapKaryawan(12);
-    for (size_t i = 0; i < daftar.size(); ++i) {
-        size_t best = i;
-        for (size_t j = i + 1; j < daftar.size(); ++j) {
-            if (daftar[j].totalOmzet > daftar[best].totalOmzet ||
-                (daftar[j].totalOmzet == daftar[best].totalOmzet && daftar[j].jumlahTrx > daftar[best].jumlahTrx)) {
-                best = j;
-            }
-        }
-        if (best != i) swap(daftar[i], daftar[best]);
-    }
-
-    garis('-', 80);
-    cout << left << setw(5) << "Rank" << setw(20) << "Nama Karyawan"
-         << setw(9) << "Role" << setw(8) << "Trx"
-         << setw(10) << "Unit" << setw(16) << "Total Omzet" << "Avg Rating\n";
-    garis('-', 80);
-
-    for (size_t i = 0; i < daftar.size(); ++i) {
-        const RekapKaryawan& rk = daftar[i];
-        ostringstream rat;
-        if (rk.jumlahReview > 0) rat << fixed << setprecision(1) << rk.rataRating << "/5";
-        else rat << "-";
-
-        cout << left << setw(5) << (i + 1)
-             << setw(20) << rk.nama.substr(0, 18)
-             << setw(9) << rk.role
-             << setw(8) << rk.jumlahTrx
-             << setw(10) << rk.totalUnit
-             << setw(16) << rupiah(rk.totalOmzet)
-             << rat.str() << "\n";
-    }
-    garis('-', 80);
-
-    if (!daftar.empty() && daftar[0].totalOmzet > 0) {
-        cout << "Marketing Prestasi Terbaik : " << daftar[0].nama
-             << " | Omzet: " << rupiah(daftar[0].totalOmzet)
-             << " (" << daftar[0].jumlahTrx << " transaksi, "
-             << daftar[0].totalUnit << " unit)\n";
-    } else {
-        cout << "Belum ada transaksi penjualan dalam 1 tahun terakhir.\n";
-    }
 }
 
 static string predikatReward(size_t rankIndex, double skor) {
