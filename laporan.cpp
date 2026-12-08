@@ -207,7 +207,7 @@ void menuLaporan() {
         } else if (p == 7) {
             laporanBarangDanKategoriTerlaris1Tahun();
         } else if (p == 8) {
-            laporanPrestasiMarketing1Tahun();
+            laporanPrestasiTerbaik();
         } else if (p == 9) {
             laporanRewardMarketing();
         } else cout << "Pilihan tidak valid!\n";

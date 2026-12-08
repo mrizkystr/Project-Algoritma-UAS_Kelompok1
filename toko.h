@@ -84,8 +84,8 @@ vector<RekapKaryawan> kumpulkanRekapKaryawan(int rentangBulan);
 void laporanBarangTerlaris1Tahun();
 // laporanpenjualanterbanyak3bulan.cpp
 void laporanPenjualanTerbanyak3Bulan();
-// laporanprestasimarketing1tahun.cpp
-void laporanPrestasiMarketing1Tahun();
+// laporanprestasiterbaik.cpp
+void laporanPrestasiTerbaik();
 // laporanrewardmarketing.cpp
 void laporanRewardMarketing();
 
